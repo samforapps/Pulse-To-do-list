@@ -151,14 +151,14 @@ jobs:
           cd android
           chmod +x gradlew
           if [ -f "app/pulse-release.keystore" ]; then
-            ./gradlew assembleRelease --no-daemon --refresh-dependencies=false
+            ./gradlew assembleRelease --no-daemon
             UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
             ALIGNED_APK="app/build/outputs/apk/release/app-release-aligned.apk"
             BUILD_TOOLS=$(ls -d ${ANDROID_HOME}/build-tools/* | sort -V | tail -n 1)
             "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
             "$BUILD_TOOLS/apksigner" sign --ks app/pulse-release.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass "env:STORE_PASS" --key-pass "env:KEY_PASS" --out ../Pulse.apk "$ALIGNED_APK"
           else
-            ./gradlew assembleDebug --no-daemon --refresh-dependencies=false
+            ./gradlew assembleDebug --no-daemon
             cp app/build/outputs/apk/debug/app-debug.apk ../Pulse.apk
           fi
 
