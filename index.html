@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulse — Personal Organizer</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pulse" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090b10;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: #f1f5f9;
+      margin: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.45s ease, color 0.3s ease, background-image 0.55s ease;
+    }
+
+    /* Interactive Theme 1: Adaptive Tab Glow */
+    body[data-theme="adaptive"][data-tab="shopping"] {
+      background-color: #07100e;
+      background-image:
+        radial-gradient(at 15% 0%, rgba(16, 185, 129, 0.24) 0px, transparent 55%),
+        radial-gradient(at 85% 95%, rgba(20, 184, 166, 0.18) 0px, transparent 55%);
+    }
+    body[data-theme="adaptive"][data-tab="tasks"] {
+      background-color: #070d14;
+      background-image:
+        radial-gradient(at 15% 0%, rgba(6, 182, 212, 0.24) 0px, transparent 55%),
+        radial-gradient(at 85% 95%, rgba(59, 130, 246, 0.18) 0px, transparent 55%);
+    }
+    body[data-theme="adaptive"][data-tab="notes"] {
+      background-color: #0e0814;
+      background-image:
+        radial-gradient(at 15% 0%, rgba(139, 92, 246, 0.26) 0px, transparent 55%),
+        radial-gradient(at 85% 95%, rgba(217, 70, 239, 0.18) 0px, transparent 55%);
+    }
+
+    /* Interactive Theme 2: Time-of-Day Auto Theme */
+    body[data-theme="time"][data-time-mood="morning"] {
+      background-color: #16110e;
+      background-image:
+        radial-gradient(at 10% 0%, rgba(245, 158, 11, 0.22) 0px, transparent 55%),
+        radial-gradient(at 90% 100%, rgba(244, 63, 94, 0.14) 0px, transparent 55%);
+    }
+    body[data-theme="time"][data-time-mood="afternoon"] {
+      background-color: #080f12;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.2) 0px, transparent 55%),
+        radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%);
+    }
+    body[data-theme="time"][data-time-mood="night"] {
+      background-color: #050712;
+      background-image:
+        radial-gradient(at 20% 0%, rgba(99, 102, 241, 0.2) 0px, transparent 55%),
+        radial-gradient(at 80% 100%, rgba(124, 58, 237, 0.15) 0px, transparent 55%);
+    }
+
+    /* Interactive Theme 4: Spotlight / Touch-Glow Cards */
+    body[data-theme="spotlight"] .glass-card {
+      position: relative;
+      overflow: hidden;
+    }
+    body[data-theme="spotlight"] .glass-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.16), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    body[data-theme="spotlight"] .glass-card:hover::before,
+    body[data-theme="spotlight"] .glass-card:active::before {
+      opacity: 1;
+    }
+
+    /* Interactive Theme 5: Apple Frost (Light Glass Mode) */
+    body[data-theme="frost"] {
+      background-color: #eef2f7;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.2) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.16) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.14) 0px, transparent 55%);
+      color: #0f172a;
+    }
+    /* New Theme: Ocean Slate */
+    body[data-theme="ocean"] {
+      background-color: #07111a;
+      background-image:
+        radial-gradient(at 15% 0%, rgba(56, 189, 248, 0.22) 0px, transparent 55%),
+        radial-gradient(at 85% 95%, rgba(14, 165, 233, 0.16) 0px, transparent 55%);
+    }
+    /* New Theme: Matcha Sage */
+    body[data-theme="matcha"] {
+      background-color: #0c140e;
+      background-image:
+        radial-gradient(at 15% 0%, rgba(134, 239, 172, 0.16) 0px, transparent 55%),
+        radial-gradient(at 85% 95%, rgba(74, 222, 128, 0.12) 0px, transparent 55%);
+    }
+    body[data-theme="frost"] .glass-card {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(15, 23, 42, 0.08);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    body[data-theme="frost"] .glass-bar {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    body[data-theme="frost"] .text-white { color: #0f172a !important; }
+    body[data-theme="frost"] .text-slate-100,
+    body[data-theme="frost"] .text-slate-200 { color: #1e293b !important; }
+    body[data-theme="frost"] .text-slate-300 { color: #334155 !important; }
+    body[data-theme="frost"] .text-slate-400 { color: #64748b !important; }
+    body[data-theme="frost"] input,
+    body[data-theme="frost"] textarea,
+    body[data-theme="frost"] select {
+      background-color: rgba(255, 255, 255, 0.85) !important;
+      color: #0f172a !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+    }
+    body[data-theme="frost"] .apple-dock {
+      background: rgba(255, 255, 255, 0.82) !important;
+      border-color: rgba(15, 23, 42, 0.1) !important;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
+    }
+    body[data-theme="frost"] .nav-tab-bottom.active-tab {
+      background: rgba(15, 23, 42, 0.09) !important;
+      color: #0f172a !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 2px 8px rgba(15,23,42,0.08) !important;
+    }
+    body[data-theme="frost"] #task-modal > div,
+    body[data-theme="frost"] #note-modal > div,
+    body[data-theme="frost"] #settings-modal > div,
+    body[data-theme="frost"] #shopping-complete-modal > div {
+      background: rgba(255, 255, 255, 0.96) !important;
+      color: #0f172a !important;
+      border-color: rgba(15, 23, 42, 0.1) !important;
+    }
+
+    /* Base glass surfaces */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: transform 0.18s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+    .glass-bar {
+      background: rgba(11, 14, 21, 0.72);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    /* Apple-style Floating Bottom Dock */
+    .apple-dock {
+      background: rgba(22, 26, 36, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .nav-tab-bottom {
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-tab-bottom:active {
+      transform: scale(0.94);
+    }
+    .nav-tab-bottom.active-tab {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body data-theme="adaptive" data-tab="shopping" class="min-h-screen flex flex-col">
+
+  <!-- Top Header Bar -->
+  <header class="glass-bar sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-violet-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-bold tracking-tight text-white leading-tight">Pulse</h1>
+          <p id="header-clock" class="text-[11px] text-slate-400 truncate">--:-- --</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="header-summary-pill" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/[0.08] text-slate-300">
+          0 items
+        </span>
+        <button id="open-settings-btn" onclick="openSettingsModal()" aria-label="Open Settings" class="p-2.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.09] text-slate-200 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 pt-4 pb-28 space-y-4">
+
+    <!-- ==================== SHOPPING SECTION (FIRST / DEFAULT) ==================== -->
+    <section id="section-shopping" class="space-y-4">
+      <div class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-white">Shopping</h2>
+            <p class="text-xs text-slate-400">Add items quickly and mark them completed on the right.</p>
+          </div>
+          <span id="shopping-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+            0 left
+          </span>
+        </div>
+
+        <form id="shopping-form" onsubmit="handleAddShopping(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="shop-name" type="text" required placeholder="Add item (e.g., Milk, Rice)..." class="sm:col-span-6 w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+          <input id="shop-qty" type="text" placeholder="Qty (1L, 2kg)" class="sm:col-span-3 w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+          <select id="shop-cat" class="sm:col-span-3 w-full px-3 py-2.5 rounded-2xl bg-slate-900 border border-white/[0.1] text-sm text-white focus:outline-none focus:border-emerald-400">
+            <option value="Groceries">Groceries</option>
+            <option value="Household">Household</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Personal">Personal</option>
+            <option value="Other">Other</option>
+          </select>
+          <div class="sm:col-span-12 flex justify-end pt-0.5">
+            <button type="submit" class="px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold shadow-sm transition active:scale-95">
+              + Add Item
+            </button>
+          </div>
+        </form>
+
+        <!-- Shopping Reminder Bar -->
+        <div class="pt-3 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-sm">🔔</span>
+            <span id="shopping-reminder-status" class="text-xs text-slate-300 truncate">No shopping reminder set</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input id="shop-reminder-input" type="datetime-local" class="px-2.5 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.1] text-[11px] text-white focus:outline-none focus:border-emerald-400" />
+            <button type="button" onclick="setShoppingReminder()" class="px-3 py-1.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-[11px] font-semibold transition active:scale-95">
+              Set
+            </button>
+            <button id="shop-reminder-clear-btn" type="button" onclick="clearShoppingReminder()" class="hidden px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 text-[11px] font-medium transition">
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Shopping Items -->
+      <div id="shopping-active-list" class="space-y-2.5"></div>
+
+      <!-- Completed / Bought Section -->
+      <div id="shopping-bought-wrapper" class="glass-card rounded-3xl p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="toggleBoughtSection()" class="flex items-center gap-2 text-sm font-semibold text-slate-200">
+            <span id="bought-chevron">▾</span>
+            <span>Completed (<span id="bought-count">0</span>)</span>
+          </button>
+          <button type="button" onclick="clearBoughtItems()" class="text-xs font-medium px-3 py-1.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/25 transition">
+            Clear Bought
+          </button>
+        </div>
+        <div id="shopping-bought-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TASKS SECTION ==================== -->
+    <section id="section-tasks" class="space-y-4 hidden">
+      <div class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-white">Tasks</h2>
+            <p class="text-xs text-slate-400">Priorities, categories & 12-hour AM/PM schedules.</p>
+          </div>
+          <button type="button" onclick="openTaskModal()" class="px-3.5 py-2 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold transition active:scale-95">
+            + New Task
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="task-search" type="text" oninput="renderTasks()" placeholder="Search tasks..." class="flex-1 px-3.5 py-2 rounded-2xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-status="all" onclick="setTaskStatusFilter('all')" class="task-filter-btn px-3 py-2 rounded-2xl text-xs font-medium whitespace-nowrap transition">All</button>
+            <button type="button" data-status="active" onclick="setTaskStatusFilter('active')" class="task-filter-btn px-3 py-2 rounded-2xl text-xs font-medium whitespace-nowrap transition">Active</button>
+            <button type="button" data-status="done" onclick="setTaskStatusFilter('done')" class="task-filter-btn px-3 py-2 rounded-2xl text-xs font-medium whitespace-nowrap transition">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tasks-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== QUICK NOTES SECTION ==================== -->
+    <section id="section-notes" class="space-y-4 hidden">
+      <div class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-white">Quick Notes</h2>
+            <p class="text-xs text-slate-400">Pin important reminders and jot down ideas fast.</p>
+          </div>
+          <button type="button" onclick="openNoteModal()" class="px-3.5 py-2 rounded-2xl bg-violet-500 hover:bg-violet-400 text-white text-xs font-semibold transition active:scale-95">
+            + New Note
+          </button>
+        </div>
+        <input id="note-search" type="text" oninput="renderNotes()" placeholder="Search notes..." class="w-full px-3.5 py-2 rounded-2xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-slate-400 focus:outline-none focus:border-violet-400" />
+      </div>
+
+      <div id="notes-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+  </main>
+
+  <!-- Floating Apple-Style Bottom Navigation Dock -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md">
+    <div class="apple-dock rounded-full p-1.5 grid grid-cols-3 gap-1">
+      <!-- 1. Shopping -->
+      <button type="button" id="nav-shopping" onclick="switchTab('shopping')" class="nav-tab-bottom active-tab flex flex-col items-center justify-center gap-0.5 py-2 px-3 rounded-full text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <span class="text-[11px] font-semibold tracking-tight">Shopping</span>
+      </button>
+
+      <!-- 2. Tasks -->
+      <button type="button" id="nav-tasks" onclick="switchTab('tasks')" class="nav-tab-bottom flex flex-col items-center justify-center gap-0.5 py-2 px-3 rounded-full text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span class="text-[11px] font-semibold tracking-tight">Tasks</span>
+      </button>
+
+      <!-- 3. Quick Notes -->
+      <button type="button" id="nav-notes" onclick="switchTab('notes')" class="nav-tab-bottom flex flex-col items-center justify-center gap-0.5 py-2 px-3 rounded-full text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span class="text-[11px] font-semibold tracking-tight">Quick Notes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== TASK MODAL ==================== -->
+  <div id="task-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-950 border border-white/[0.12] p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="task-modal-title" class="text-base font-bold text-white">New Task</h3>
+        <button type="button" onclick="closeTaskModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08]">✕</button>
+      </div>
+      <form onsubmit="handleSaveTask(event)" class="space-y-3">
+        <input id="task-id-input" type="hidden" />
+        <div>
+          <label class="text-[11px] font-medium text-slate-400">Task Title</label>
+          <input id="task-title-input" type="text" required placeholder="e.g., Pay electricity bill" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/[0.1] text-sm text-white focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-medium text-slate-400">Priority</label>
+            <select id="task-priority-input" class="mt-1 w-full px-3 py-2.5 rounded-2xl bg-slate-900 border border-white/[0.1] text-sm text-white focus:outline-none focus:border-cyan-400">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-medium text-slate-400">Category</label>
+            <select id="task-category-input" class="mt-1 w-full px-3 py-2.5 rounded-2xl bg-slate-900 border border-white/[0.1] text-sm text-white focus:outline-none focus:border-cyan-400">
+              <option value="Personal">Personal</option>
+              <option value="Work">Work</option>
+              <option value="Finance">Finance</option>
+              <option value="Health">Health</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-medium text-slate-400">Due Date & Time (optional)</label>
+          <input id="task-due-input" type="datetime-local" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/[0.1] text-sm text-white focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="text-[11px] font-medium text-slate-400">Notes (hidden when empty)</label>
+          <textarea id="task-notes-input" rows="3" placeholder="Optional details..." class="mt-1 w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/[0.1] text-sm text-white focus:outline-none focus:border-cyan-400 resize-none"></textarea>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeTaskModal()" class="flex-1 py-2.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] text-sm font-medium text-slate-300">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-semibold">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== NOTE MODAL ==================== -->
+  <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/7
