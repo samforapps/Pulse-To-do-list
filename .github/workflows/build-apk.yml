@@ -27,6 +27,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Accept Android SDK Licenses
         run: yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
@@ -44,6 +47,32 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
+
+      - name: Set Android app label to Pulse
+        run: |
+          python3 - << 'PYEOF'
+          import os, re
+
+          strings_path = "android/app/src/main/res/values/strings.xml"
+          if os.path.exists(strings_path):
+            with open(strings_path, "r", encoding="utf-8") as f:
+              s = f.read()
+            s = re.sub(r'(<string name="app_name">)[^<]*(</string>)', r'\g<1>Pulse\g<2>', s)
+            s = re.sub(r'(<string name="title_activity_main">)[^<]*(</string>)', r'\g<1>Pulse\g<2>', s)
+            with open(strings_path, "w", encoding="utf-8") as f:
+              f.write(s)
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest_path):
+            with open(manifest_path, "r", encoding="utf-8") as f:
+              m = f.read()
+            if re.search(r'android:label="[^"]*"', m):
+              m = re.sub(r'android:label="[^"]*"', 'android:label="Pulse"', m)
+            else:
+              m = re.sub(r'(<application\b)', r'\1 android:label="Pulse"', m, count=1)
+            with open(manifest_path, "w", encoding="utf-8") as f:
+              f.write(m)
+          PYEOF
 
       - name: Generate Minimalist Apple Frost Icon & Splash Screen
         run: |
@@ -122,14 +151,14 @@ jobs:
           cd android
           chmod +x gradlew
           if [ -f "app/pulse-release.keystore" ]; then
-            ./gradlew assembleRelease
+            ./gradlew assembleRelease --no-daemon --refresh-dependencies=false
             UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
             ALIGNED_APK="app/build/outputs/apk/release/app-release-aligned.apk"
             BUILD_TOOLS=$(ls -d ${ANDROID_HOME}/build-tools/* | sort -V | tail -n 1)
             "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
             "$BUILD_TOOLS/apksigner" sign --ks app/pulse-release.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass "env:STORE_PASS" --key-pass "env:KEY_PASS" --out ../Pulse.apk "$ALIGNED_APK"
           else
-            ./gradlew assembleDebug
+            ./gradlew assembleDebug --no-daemon --refresh-dependencies=false
             cp app/build/outputs/apk/debug/app-debug.apk ../Pulse.apk
           fi
 
