@@ -42,50 +42,83 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Generate Minimalist Apple Frost App Icon
+      - name: Generate Minimalist Apple Frost Icon & Splash Screen
         run: |
+          python3 -m pip install -q pillow
           python3 - << 'PYEOF'
-          import os, subprocess, shutil
-          svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-            <defs>
-              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#f8fafc"/>
-                <stop offset="100%" stop-color="#cbd5e1"/>
-              </linearGradient>
-              <linearGradient id="circle" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#1e293b"/>
-                <stop offset="100%" stop-color="#0f172a"/>
-              </linearGradient>
-              <linearGradient id="check" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#34d399"/>
-                <stop offset="100%" stop-color="#06b6d4"/>
-              </linearGradient>
-            </defs>
-            <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
-            <circle cx="512" cy="512" r="320" fill="url(#circle)"/>
-            <path d="M512 512 L630 512 L660 445 L698 575 L732 480 L760 512 L810 512" fill="none" stroke="#38bdf8" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
-            <path d="M350 515 L462 628 L680 395" fill="none" stroke="url(#check)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>"""
-          with open("icon.svg", "w") as f:
-            f.write(svg)
-          if shutil.which("convert"):
-            tool = "convert"
-          elif shutil.which("rsvg-convert"):
-            tool = "rsvg-convert"
-          else:
-            subprocess.check_call(["sudo", "apt-get", "update", "-qq"])
-            subprocess.check_call(["sudo", "apt-get", "install", "-y", "-qq", "imagemagick"])
-            tool = "convert"
+          import os, shutil
+          from PIL import Image, ImageDraw
+
+          def draw_icon(size):
+            # Draw at 4x resolution for crisp anti-aliasing
+            s = size * 4
+            img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+            d = ImageDraw.Draw(img)
+
+            # Frosted white-silver rounded square background
+            d.rounded_rectangle([0, 0, s - 1, s - 1], radius=int(s * 0.22), fill=(241, 245, 249, 255))
+
+            # Subtle inner highlight border
+            d.rounded_rectangle([int(s*0.02), int(s*0.02), s - int(s*0.02), s - int(s*0.02)], radius=int(s * 0.21), outline=(255, 255, 255, 220), width=max(2, int(s*0.015)))
+
+            # Deep navy circle badge in center
+            pad = int(s * 0.16)
+            d.ellipse([pad, pad, s - pad, s - pad], fill=(15, 23, 42, 255))
+
+            # Subtle cyan pulse line across middle-right
+            pw = max(3, int(s * 0.022))
+            pulse_pts = [
+              (int(s * 0.48), int(s * 0.50)),
+              (int(s * 0.59), int(s * 0.50)),
+              (int(s * 0.63), int(s * 0.43)),
+              (int(s * 0.67), int(s * 0.57)),
+              (int(s * 0.71), int(s * 0.47)),
+              (int(s * 0.74), int(s * 0.50)),
+              (int(s * 0.80), int(s * 0.50)),
+            ]
+            d.line(pulse_pts, fill=(56, 189, 248, 220), width=pw, joint="curve")
+
+            # Vibrant emerald-cyan checkmark
+            cw = max(6, int(s * 0.075))
+            check_pts = [
+              (int(s * 0.34), int(s * 0.51)),
+              (int(s * 0.45), int(s * 0.62)),
+              (int(s * 0.66), int(s * 0.39)),
+            ]
+            d.line(check_pts, fill=(52, 211, 153, 255), width=cw, joint="curve")
+            # Round end caps for checkmark
+            r = cw // 2
+            for cx, cy in check_pts:
+              d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(52, 211, 153, 255))
+
+            return img.resize((size, size), Image.LANCZOS)
+
           res = "android/app/src/main/res"
+
+          # Remove adaptive icon XMLs so Android uses our new PNGs directly
+          anydpi = os.path.join(res, "mipmap-anydpi-v26")
+          if os.path.exists(anydpi):
+            shutil.rmtree(anydpi)
+
           for density, size in [("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)]:
             out_dir = os.path.join(res, f"mipmap-{density}")
             os.makedirs(out_dir, exist_ok=True)
-            for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
-              out_path = os.path.join(out_dir, name)
-              if tool == "rsvg-convert":
-                subprocess.check_call(["rsvg-convert", "-w", str(size), "-h", str(size), "icon.svg", "-o", out_path])
-              else:
-                subprocess.check_call(["convert", "-background", "none", "-resize", f"{size}x{size}", "icon.svg", out_path])
+            icon_img = draw_icon(size)
+            icon_img.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+            icon_img.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+            icon_img.save(os.path.join(out_dir, "ic_launcher_foreground.png"), "PNG")
+
+          # Replace Capacitor default splash screens with clean dark splash + new icon
+          splash_icon = draw_icon(240)
+          for root, dirs, files in os.walk(res):
+            for fname in files:
+              if fname == "splash.png":
+                path = os.path.join(root, fname)
+                with Image.open(path) as old:
+                  w, h = old.size
+                bg = Image.new("RGBA", (w, h), (9, 11, 16, 255))
+                bg.paste(splash_icon, ((w - 240) // 2, (h - 240) // 2), splash_icon)
+                bg.save(path, "PNG")
           PYEOF
 
       - name: Build Debug APK
