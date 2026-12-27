@@ -413,4 +413,883 @@
   </div>
 
   <!-- ==================== NOTE MODAL ==================== -->
-  <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/7
+  <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-950 border border-white/[0.12] p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="note-modal-title" class="text-base font-bold text-white">New Note</h3>
+        <button type="button" onclick="closeNoteModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08]">✕</button>
+      </div>
+      <form onsubmit="handleSaveNote(event)" class="space-y-3">
+        <input id="note-id-input" type="hidden" />
+        <div>
+          <label class="text-[11px] font-medium text-slate-400">Title</label>
+          <input id="note-title-input" type="text" required placeholder="Note title..." class="mt-1 w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/[0.1] text-sm text-white focus:outline-none focus:border-violet-400" />
+        </div>
+        <div>
+          <label class="text-[11px] font-medium text-slate-400">Content</label>
+          <textarea id="note-body-input" rows="4" required placeholder="Write your note..." class="mt-1 w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/[0.1] text-sm text-white focus:outline-none focus:border-violet-400 resize-none"></textarea>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="note-pinned-input" type="checkbox" class="rounded accent-violet-500" />
+          Pin this note to the top
+        </label>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeNoteModal()" class="flex-1 py-2.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] text-sm font-medium text-slate-300">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-violet-500 hover:bg-violet-400 text-white text-sm font-semibold">Save Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SHOPPING PURCHASE DETAILS MODAL ==================== -->
+  <div id="shopping-complete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-950 border border-white/[0.12] p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Purchase Details</h3>
+          <p id="shop-complete-item-name" class="text-xs text-emerald-300 truncate"></p>
+        </div>
+        <button type="button" onclick="closeShoppingCompleteModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08]">✕</button>
+      </div>
+      <form onsubmit="handleSaveShoppingDetails(event)" class="space-y-3">
+        <input id="shop-complete-id" type="hidden" />
+        <div>
+          <label class="text-[11px] font-medium text-slate-400">Where did you buy it? (optional)</label>
+          <input id="shop-complete-store" type="text" placeholder="e.g., DMart, Local Store, Amazon" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div>
+          <label class="text-[11px] font-medium text-slate-400">Price (optional)</label>
+          <input id="shop-complete-price" type="text" inputmode="decimal" placeholder="e.g., 120 or ₹120" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeShoppingCompleteModal()" class="flex-1 py-2.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] text-sm font-medium text-slate-300">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold">Mark Completed</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS & THEMES MODAL ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-950 border border-white/[0.12] p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Settings & Themes</h3>
+        <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08]">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <!-- Interactive Theme Switcher -->
+        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="text-sm font-medium text-white">Interactive Theme</div>
+            <span id="active-theme-label" class="text-[11px] font-medium text-cyan-400">Adaptive Glow</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button type="button" data-theme-option="adaptive" onclick="applyTheme('adaptive')" class="theme-option-btn px-2.5 py-2 rounded-xl border text-xs font-medium transition">Adaptive Glow</button>
+            <button type="button" data-theme-option="time" onclick="applyTheme('time')" class="theme-option-btn px-2.5 py-2 rounded-xl border text-xs font-medium transition">Time Auto</button>
+            <button type="button" data-theme-option="spotlight" onclick="applyTheme('spotlight')" class="theme-option-btn px-2.5 py-2 rounded-xl border text-xs font-medium transition">Spotlight</button>
+            <button type="button" data-theme-option="frost" onclick="applyTheme('frost')" class="theme-option-btn px-2.5 py-2 rounded-xl border text-xs font-medium transition">Apple Frost</button>
+            <button type="button" data-theme-option="ocean" onclick="applyTheme('ocean')" class="theme-option-btn px-2.5 py-2 rounded-xl border text-xs font-medium transition">Ocean Slate</button>
+            <button type="button" data-theme-option="matcha" onclick="applyTheme('matcha')" class="theme-option-btn px-2.5 py-2 rounded-xl border text-xs font-medium transition">Matcha Sage</button>
+          </div>
+        </div>
+
+        <!-- Export Backup -->
+        <button type="button" onclick="exportData()" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition text-left">
+          <div>
+            <div class="text-sm font-medium text-white">Export Backup (JSON)</div>
+            <div class="text-[11px] text-slate-400">Download all tasks, shopping items & notes</div>
+          </div>
+          <span class="text-cyan-400 text-sm font-semibold">↓</span>
+        </button>
+
+        <!-- Import Backup -->
+        <label class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition cursor-pointer">
+          <div>
+            <div class="text-sm font-medium text-white">Import Backup (JSON)</div>
+            <div class="text-[11px] text-slate-400">Restore data from another device</div>
+          </div>
+          <span class="text-emerald-400 text-sm font-semibold">↑</span>
+          <input type="file" accept="application/json" onchange="importData(event)" class="hidden" />
+        </label>
+
+        <!-- Reset Sample Data -->
+        <button type="button" onclick="loadSampleData()" class="w-full p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-medium text-slate-300 transition">
+          Restore Sample Data
+        </button>
+
+        <!-- Clear All Data -->
+        <button type="button" onclick="clearAllData()" class="w-full p-3 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-xs font-medium text-rose-300 transition">
+          Clear All Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-full bg-slate-900 border border-white/15 text-xs font-medium text-white shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEY = 'pulse_organizer_data_v2';
+    const THEME_KEY = 'pulse_theme_v1';
+    const REMINDER_KEY = 'pulse_shopping_reminder_v1';
+    const DEFAULT_DATA = {
+      shopping: [
+        { id: 's1', name: 'Milk', qty: '1L', category: 'Groceries', bought: false },
+        { id: 's2', name: 'Fresh Vegetables', qty: '1kg', category: 'Groceries', bought: false },
+        { id: 's3', name: 'Dishwash Liquid', qty: '1 bottle', category: 'Household', bought: true }
+      ],
+      tasks: [
+        {
+          id: 't1',
+          title: 'Review monthly budget',
+          priority: 'High',
+          category: 'Finance',
+          due: '',
+          notes: 'Check electricity, broadband and grocery totals.',
+          done: false
+        },
+        {
+          id: 't2',
+          title: 'Evening walk',
+          priority: 'Medium',
+          category: 'Health',
+          due: '',
+          notes: '',
+          done: false
+        }
+      ],
+      notes: [
+        {
+          id: 'n1',
+          title: 'Welcome to Pulse',
+          body: 'Use the Apple-style bottom dock to switch between Shopping, Tasks, and Quick Notes. Tap the gear icon above to try all 5 interactive themes!',
+          pinned: true,
+          updatedAt: new Date().toISOString()
+        }
+      ]
+    };
+
+    let state = {
+      activeTab: 'shopping',
+      theme: localStorage.getItem(THEME_KEY) || 'adaptive',
+      taskStatusFilter: 'all',
+      boughtExpanded: true,
+      shoppingReminder: loadShoppingReminder(),
+      data: loadStorage()
+    };
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.shopping) && Array.isArray(parsed.tasks) && Array.isArray(parsed.notes)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) {}
+    }
+
+    function loadShoppingReminder() {
+      try {
+        const raw = localStorage.getItem(REMINDER_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    }
+
+    function saveShoppingReminder() {
+      try {
+        if (state.shoppingReminder) {
+          localStorage.setItem(REMINDER_KEY, JSON.stringify(state.shoppingReminder));
+        } else {
+          localStorage.removeItem(REMINDER_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function uid(prefix) {
+      return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function format12Hour(dateInput) {
+      const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+    }
+
+    function updateHeaderClock() {
+      const now = new Date();
+      const el = document.getElementById('header-clock');
+      if (el) {
+        el.textContent = now.toLocaleString('en-US', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        });
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.body.dataset.tab = tabName;
+      ['shopping', 'tasks', 'notes'].forEach(t => {
+        const sec = document.getElementById('section-' + t);
+        const btn = document.getElementById('nav-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+        if (btn) btn.classList.toggle('active-tab', t === tabName);
+      });
+      updateHeaderSummary();
+    }
+
+    function updateHeaderSummary() {
+      const pill = document.getElementById('header-summary-pill');
+      if (!pill) return;
+      if (state.activeTab === 'shopping') {
+        const left = state.data.shopping.filter(i => !i.bought).length;
+        pill.textContent = `${left} to buy`;
+      } else if (state.activeTab === 'tasks') {
+        const left = state.data.tasks.filter(t => !t.done).length;
+        pill.textContent = `${left} pending`;
+      } else {
+        pill.textContent = `${state.data.notes.length} notes`;
+      }
+    }
+
+    // ==================== SHOPPING ====================
+    function handleAddShopping(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('shop-name');
+      const qtyEl = document.getElementById('shop-qty');
+      const catEl = document.getElementById('shop-cat');
+      const name = nameEl.value.trim();
+      if (!name) return;
+      state.data.shopping.unshift({
+        id: uid('s'),
+        name,
+        qty: qtyEl.value.trim(),
+        category: catEl.value,
+        bought: false
+      });
+      nameEl.value = '';
+      qtyEl.value = '';
+      saveStorage();
+      renderShopping();
+      updateHeaderSummary();
+      showToast('Added to shopping list');
+    }
+
+    function toggleShoppingItem(id) {
+      const item = state.data.shopping.find(i => i.id === id);
+      if (!item) return;
+      if (!item.bought) {
+        openShoppingCompleteModal(id);
+      } else {
+        item.bought = false;
+        saveStorage();
+        renderShopping();
+        updateHeaderSummary();
+      }
+    }
+
+    function openShoppingCompleteModal(id) {
+      const item = state.data.shopping.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('shop-complete-id').value = item.id;
+      document.getElementById('shop-complete-item-name').textContent = item.name + (item.qty ? ` (${item.qty})` : '');
+      document.getElementById('shop-complete-store').value = item.store || '';
+      document.getElementById('shop-complete-price').value = item.price || '';
+      const modal = document.getElementById('shopping-complete-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('shop-complete-store').focus(), 60);
+    }
+
+    function closeShoppingCompleteModal() {
+      const modal = document.getElementById('shopping-complete-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveShoppingDetails(e) {
+      e.preventDefault();
+      const id = document.getElementById('shop-complete-id').value;
+      const item = state.data.shopping.find(i => i.id === id);
+      if (!item) return;
+      item.bought = true;
+      item.store = document.getElementById('shop-complete-store').value.trim();
+      item.price = document.getElementById('shop-complete-price').value.trim();
+      item.boughtAt = new Date().toISOString();
+      saveStorage();
+      closeShoppingCompleteModal();
+      renderShopping();
+      updateHeaderSummary();
+      showToast('Marked completed');
+    }
+
+    function deleteShoppingItem(id) {
+      state.data.shopping = state.data.shopping.filter(i => i.id !== id);
+      saveStorage();
+      renderShopping();
+      updateHeaderSummary();
+    }
+
+    function toggleBoughtSection() {
+      state.boughtExpanded = !state.boughtExpanded;
+      const list = document.getElementById('shopping-bought-list');
+      const chev = document.getElementById('bought-chevron');
+      if (list) list.classList.toggle('hidden', !state.boughtExpanded);
+      if (chev) chev.textContent = state.boughtExpanded ? '▾' : '▸';
+    }
+
+    function clearBoughtItems() {
+      state.data.shopping = state.data.shopping.filter(i => !i.bought);
+      saveStorage();
+      renderShopping();
+      updateHeaderSummary();
+      showToast('Cleared bought items');
+    }
+
+    // ==================== SHOPPING REMINDER ====================
+    function setShoppingReminder() {
+      const input = document.getElementById('shop-reminder-input');
+      const value = input.value;
+      if (!value) {
+        showToast('Pick a date and time first');
+        return;
+      }
+      const target = new Date(value);
+      if (isNaN(target.getTime()) || target.getTime() <= Date.now()) {
+        showToast('Please choose a future time');
+        return;
+      }
+
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+
+      state.shoppingReminder = {
+        time: target.toISOString(),
+        notified: false
+      };
+      saveShoppingReminder();
+      renderShoppingReminder();
+      showToast('Shopping reminder set for ' + format12Hour(target));
+    }
+
+    function clearShoppingReminder() {
+      state.shoppingReminder = null;
+      saveShoppingReminder();
+      const input = document.getElementById('shop-reminder-input');
+      if (input) input.value = '';
+      renderShoppingReminder();
+      showToast('Shopping reminder cleared');
+    }
+
+    function renderShoppingReminder() {
+      const statusEl = document.getElementById('shopping-reminder-status');
+      const clearBtn = document.getElementById('shop-reminder-clear-btn');
+      if (!statusEl || !clearBtn) return;
+
+      if (state.shoppingReminder && state.shoppingReminder.time) {
+        const label = format12Hour(state.shoppingReminder.time);
+        statusEl.textContent = state.shoppingReminder.notified
+          ? `Triggered: ${label}`
+          : `Reminder: ${label}`;
+        statusEl.className = 'text-xs text-emerald-300 font-medium truncate';
+        clearBtn.classList.remove('hidden');
+      } else {
+        statusEl.textContent = 'No shopping reminder set';
+        statusEl.className = 'text-xs text-slate-400 truncate';
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    function checkShoppingReminder() {
+      if (!state.shoppingReminder || state.shoppingReminder.notified) return;
+      const targetMs = new Date(state.shoppingReminder.time).getTime();
+      if (Date.now() >= targetMs) {
+        state.shoppingReminder.notified = true;
+        saveShoppingReminder();
+        renderShoppingReminder();
+
+        const pendingCount = state.data.shopping.filter(i => !i.bought).length;
+        const msg = pendingCount > 0
+          ? `Time to go shopping! You have ${pendingCount} item${pendingCount > 1 ? 's' : ''} left.`
+          : 'Time to go shopping!';
+
+        showToast('🔔 ' + msg);
+
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification('Pulse — Shopping Reminder', { body: msg });
+          } catch (e) {}
+        }
+      }
+    }
+
+    function renderShopping() {
+      const activeEl = document.getElementById('shopping-active-list');
+      const boughtWrap = document.getElementById('shopping-bought-wrapper');
+      const boughtEl = document.getElementById('shopping-bought-list');
+      const badge = document.getElementById('shopping-count-badge');
+      const boughtCount = document.getElementById('bought-count');
+
+      const active = state.data.shopping.filter(i => !i.bought);
+      const bought = state.data.shopping.filter(i => i.bought);
+
+      badge.textContent = `${active.length} left`;
+      boughtCount.textContent = bought.length;
+
+      if (active.length === 0) {
+        activeEl.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center text-sm text-slate-400">Your shopping list is empty. Add an item above!</div>`;
+      } else {
+        activeEl.innerHTML = active.map(item => `
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</div>
+              <div class="flex items-center gap-2 mt-1 flex-wrap">
+                ${item.qty ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/[0.08] text-slate-200">${escapeHtml(item.qty)}</span>` : ''}
+                <span class="text-[11px] text-emerald-300/90">${escapeHtml(item.category)}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="toggleShoppingItem('${item.id}')" class="px-3 py-1.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-xs font-semibold transition active:scale-95">
+                Completed
+              </button>
+              <button type="button" onclick="deleteShoppingItem('${item.id}')" aria-label="Delete" class="p-1.5 rounded-full text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition">
+                ✕
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (bought.length === 0) {
+        boughtWrap.classList.add('hidden');
+      } else {
+        boughtWrap.classList.remove('hidden');
+        boughtEl.classList.toggle('hidden', !state.boughtExpanded);
+        boughtEl.innerHTML = bought.map(item => `
+          <div class="rounded-2xl p-3 bg-white/[0.03] border border-white/[0.06] flex items-center justify-between gap-3 opacity-85">
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-medium text-slate-300 line-through truncate">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] text-slate-400">${item.qty ? escapeHtml(item.qty) + ' • ' : ''}${escapeHtml(item.category)}</div>
+              ${(item.store || item.price) ? `
+                <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
+                  ${item.store ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/[0.07] text-slate-200">📍 ${escapeHtml(item.store)}</span>` : ''}
+                  ${item.price ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">₹ ${escapeHtml(String(item.price).replace(/^₹\s*/, ''))}</span>` : ''}
+                </div>
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openShoppingCompleteModal('${item.id}')" title="Edit details" class="p-1.5 rounded-full text-slate-400 hover:text-emerald-300 hover:bg-white/[0.08] text-xs transition">
+                ✎
+              </button>
+              <button type="button" onclick="toggleShoppingItem('${item.id}')" class="px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.12] text-slate-200 text-xs font-medium transition active:scale-95">
+                Undo
+              </button>
+              <button type="button" onclick="deleteShoppingItem('${item.id}')" aria-label="Delete" class="p-1.5 rounded-full text-slate-400 hover:text-rose-400 transition">
+                ✕
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==================== TASKS ====================
+    function setTaskStatusFilter(status) {
+      state.taskStatusFilter = status;
+      renderTasks();
+    }
+
+    function openTaskModal(id = null) {
+      const modal = document.getElementById('task-modal');
+      document.getElementById('task-id-input').value = id || '';
+      if (id) {
+        const t = state.data.tasks.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('task-modal-title').textContent = 'Edit Task';
+        document.getElementById('task-title-input').value = t.title;
+        document.getElementById('task-priority-input').value = t.priority;
+        document.getElementById('task-category-input').value = t.category;
+        document.getElementById('task-due-input').value = t.due || '';
+        document.getElementById('task-notes-input').value = t.notes || '';
+      } else {
+        document.getElementById('task-modal-title').textContent = 'New Task';
+        document.getElementById('task-title-input').value = '';
+        document.getElementById('task-priority-input').value = 'Medium';
+        document.getElementById('task-category-input').value = 'Personal';
+        document.getElementById('task-due-input').value = '';
+        document.getElementById('task-notes-input').value = '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTaskModal() {
+      const modal = document.getElementById('task-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveTask(e) {
+      e.preventDefault();
+      const id = document.getElementById('task-id-input').value;
+      const payload = {
+        title: document.getElementById('task-title-input').value.trim(),
+        priority: document.getElementById('task-priority-input').value,
+        category: document.getElementById('task-category-input').value,
+        due: document.getElementById('task-due-input').value,
+        notes: document.getElementById('task-notes-input').value.trim()
+      };
+      if (!payload.title) return;
+      if (id) {
+        const idx = state.data.tasks.findIndex(t => t.id === id);
+        if (idx !== -1) state.data.tasks[idx] = { ...state.data.tasks[idx], ...payload };
+      } else {
+        state.data.tasks.unshift({ id: uid('t'), ...payload, done: false });
+      }
+      saveStorage();
+      closeTaskModal();
+      renderTasks();
+      updateHeaderSummary();
+      showToast('Task saved');
+    }
+
+    function toggleTaskDone(id) {
+      const t = state.data.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      saveStorage();
+      renderTasks();
+      updateHeaderSummary();
+    }
+
+    function deleteTask(id) {
+      state.data.tasks = state.data.tasks.filter(x => x.id !== id);
+      saveStorage();
+      renderTasks();
+      updateHeaderSummary();
+    }
+
+    function renderTasks() {
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        const active = btn.dataset.status === state.taskStatusFilter;
+        btn.className = `task-filter-btn px-3 py-2 rounded-2xl text-xs font-medium whitespace-nowrap transition ${
+          active ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40' : 'bg-white/[0.05] text-slate-300 border border-white/[0.08]'
+        }`;
+      });
+
+      const q = (document.getElementById('task-search').value || '').toLowerCase();
+      const filtered = state.data.tasks.filter(t => {
+        if (state.taskStatusFilter === 'active' && t.done) return false;
+        if (state.taskStatusFilter === 'done' && !t.done) return false;
+        if (q && !t.title.toLowerCase().includes(q) && !(t.notes || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const el = document.getElementById('tasks-list');
+      if (filtered.length === 0) {
+        el.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center text-sm text-slate-400">No tasks match your filter.</div>`;
+        return;
+      }
+
+      const priorityColors = {
+        High: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
+        Medium: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+        Low: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30'
+      };
+
+      el.innerHTML = filtered.map(t => `
+        <div class="glass-card rounded-2xl p-3.5 space-y-2 ${t.done ? 'opacity-70' : ''}">
+          <div class="flex items-start gap-3">
+            <button type="button" onclick="toggleTaskDone('${t.id}')" class="mt-0.5 w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition ${t.done ? 'bg-cyan-500 border-cyan-400 text-slate-950' : 'border-white/25 hover:border-cyan-400'}">
+              ${t.done ? '✓' : ''}
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-semibold ${t.done ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t.title)}</div>
+              <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${priorityColors[t.priority] || priorityColors.Medium}">${escapeHtml(t.priority)}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-300">${escapeHtml(t.category)}</span>
+                ${t.due ? `<span class="text-[10px] text-cyan-300">${format12Hour(t.due)}</span>` : ''}
+              </div>
+              ${t.notes ? `<details class="mt-2"><summary class="text-[11px] text-slate-400 cursor-pointer hover:text-slate-200">Notes</summary><p class="mt-1 text-xs text-slate-300 leading-relaxed">${escapeHtml(t.notes)}</p></details>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="openTaskModal('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] text-xs">✎</button>
+              <button type="button" onclick="deleteTask('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 text-xs">✕</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== QUICK NOTES ====================
+    function openNoteModal(id = null) {
+      const modal = document.getElementById('note-modal');
+      document.getElementById('note-id-input').value = id || '';
+      if (id) {
+        const n = state.data.notes.find(x => x.id === id);
+        if (!n) return;
+        document.getElementById('note-modal-title').textContent = 'Edit Note';
+        document.getElementById('note-title-input').value = n.title;
+        document.getElementById('note-body-input').value = n.body;
+        document.getElementById('note-pinned-input').checked = !!n.pinned;
+      } else {
+        document.getElementById('note-modal-title').textContent = 'New Note';
+        document.getElementById('note-title-input').value = '';
+        document.getElementById('note-body-input').value = '';
+        document.getElementById('note-pinned-input').checked = false;
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNoteModal() {
+      const modal = document.getElementById('note-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveNote(e) {
+      e.preventDefault();
+      const id = document.getElementById('note-id-input').value;
+      const payload = {
+        title: document.getElementById('note-title-input').value.trim(),
+        body: document.getElementById('note-body-input').value.trim(),
+        pinned: document.getElementById('note-pinned-input').checked,
+        updatedAt: new Date().toISOString()
+      };
+      if (!payload.title) return;
+      if (id) {
+        const idx = state.data.notes.findIndex(n => n.id === id);
+        if (idx !== -1) state.data.notes[idx] = { ...state.data.notes[idx], ...payload };
+      } else {
+        state.data.notes.unshift({ id: uid('n'), ...payload });
+      }
+      saveStorage();
+      closeNoteModal();
+      renderNotes();
+      updateHeaderSummary();
+      showToast('Note saved');
+    }
+
+    function togglePinNote(id) {
+      const n = state.data.notes.find(x => x.id === id);
+      if (!n) return;
+      n.pinned = !n.pinned;
+      saveStorage();
+      renderNotes();
+    }
+
+    function deleteNote(id) {
+      state.data.notes = state.data.notes.filter(x => x.id !== id);
+      saveStorage();
+      renderNotes();
+      updateHeaderSummary();
+    }
+
+    function renderNotes() {
+      const q = (document.getElementById('note-search').value || '').toLowerCase();
+      const sorted = [...state.data.notes]
+        .filter(n => !q || n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q))
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      const el = document.getElementById('notes-list');
+      if (sorted.length === 0) {
+        el.innerHTML = `<div class="sm:col-span-2 glass-card rounded-3xl p-6 text-center text-sm text-slate-400">No notes yet. Tap "+ New Note" to add one.</div>`;
+        return;
+      }
+
+      el.innerHTML = sorted.map(n => `
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="text-sm font-semibold text-white">${n.pinned ? '📌 ' : ''}${escapeHtml(n.title)}</h4>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="togglePinNote('${n.id}')" title="Pin" class="p-1 rounded-lg text-xs text-slate-400 hover:text-violet-300">📌</button>
+                <button type="button" onclick="openNoteModal('${n.id}')" title="Edit" class="p-1 rounded-lg text-xs text-slate-400 hover:text-white">✎</button>
+                <button type="button" onclick="deleteNote('${n.id}')" title="Delete" class="p-1 rounded-lg text-xs text-slate-400 hover:text-rose-400">✕</button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap">${escapeHtml(n.body)}</p>
+          </div>
+          <div class="text-[10px] text-slate-400">${format12Hour(n.updatedAt)}</div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== SETTINGS & BACKUP ====================
+    function openSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pulse-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.shopping) && Array.isArray(parsed.tasks) && Array.isArray(parsed.notes)) {
+            state.data = parsed;
+            saveStorage();
+            renderAll();
+            showToast('Backup restored');
+          } else {
+            showToast('Invalid backup file');
+          }
+        } catch (err) {
+          showToast('Could not read file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleData() {
+      state.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveStorage();
+      renderAll();
+      showToast('Sample data restored');
+    }
+
+    function clearAllData() {
+      state.data = { shopping: [], tasks: [], notes: [] };
+      saveStorage();
+      renderAll();
+      showToast('All data cleared');
+    }
+
+    // ==================== INTERACTIVE THEMES ====================
+    const THEME_LABELS = {
+      adaptive: 'Adaptive Glow',
+      time: 'Time Auto',
+      spotlight: 'Spotlight',
+      frost: 'Apple Frost',
+      ocean: 'Ocean Slate',
+      matcha: 'Matcha Sage'
+    };
+
+    function updateTimeMood() {
+      const hour = new Date().getHours();
+      let mood = 'night';
+      if (hour >= 6 && hour < 12) mood = 'morning';
+      else if (hour >= 12 && hour < 18) mood = 'afternoon';
+      document.body.dataset.timeMood = mood;
+    }
+
+    function applyTheme(themeName) {
+      if (!THEME_LABELS[themeName]) themeName = 'adaptive';
+      state.theme = themeName;
+      document.body.dataset.theme = themeName;
+      try {
+        localStorage.setItem(THEME_KEY, themeName);
+      } catch (err) {}
+      updateTimeMood();
+
+      const labelEl = document.getElementById('active-theme-label');
+      if (labelEl) labelEl.textContent = THEME_LABELS[themeName];
+
+      document.querySelectorAll('.theme-option-btn').forEach(btn => {
+        const isActive = btn.dataset.themeOption === themeName;
+        btn.className = `theme-option-btn px-2.5 py-2 rounded-xl border text-xs font-medium transition ${
+          isActive
+            ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-300 shadow-sm'
+            : 'bg-white/[0.03] border-white/[0.1] text-slate-300 hover:bg-white/[0.08]'
+        }`;
+      });
+    }
+
+    // Track pointer/touch coordinates for Spotlight Glow theme
+    document.addEventListener('pointermove', e => {
+      if (state.theme !== 'spotlight') return;
+      const card = e.target.closest('.glass-card');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    }, { passive: true });
+
+    function renderAll() {
+      renderShopping();
+      renderShoppingReminder();
+      renderTasks();
+      renderNotes();
+      updateHeaderSummary();
+    }
+
+    // Boot application
+    updateHeaderClock();
+    setInterval(updateHeaderClock, 10000);
+    setInterval(updateTimeMood, 60000);
+    setInterval(checkShoppingReminder, 15000);
+    applyTheme(state.theme);
+    switchTab('shopping');
+    renderAll();
+
+    // Register Service Worker for offline PWA support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
